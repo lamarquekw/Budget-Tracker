@@ -20,3 +20,13 @@ One row = one thing I spent money on.
 
 **Security:** row level security is on. Nobody can read or change the table through the
 public website key until we add a rule for it, later this week when the website joins.
+
+## My rows
+
+These 3 rows are in the table (the same SQL is saved in `supabase/seed.sql`):
+
+| id | spent_on | description | amount (KD) | category | payment_method | notes |
+|---|---|---|---|---|---|---|
+| 1 | 2026-12-11 | Phone bill | 8.000 | Bills | KNET | Monthly mobile plan |
+| 2 | 2026-12-12 | Uber to the mall | 2.000 | Transport | Card | |
+| 3 | 2026-12-13 | Lunch at a café | 3.500 | Food | Cash | |
