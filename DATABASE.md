@@ -30,3 +30,32 @@ These 3 rows are in the table (the same SQL is saved in `supabase/seed.sql`):
 | 1 | 2026-12-11 | Phone bill | 8.000 | Bills | KNET | Monthly mobile plan |
 | 2 | 2026-12-12 | Uber to the mall | 2.000 | Transport | Card | |
 | 3 | 2026-12-13 | Lunch at a café | 3.500 | Food | Cash | |
+
+## My two questions
+
+### 1. What did I spend on Food?
+
+```sql
+select description, amount, spent_on
+from expenses
+where category = 'Food';
+```
+
+**Answer:** one Food expense: *Lunch at a café*, **3.500 KD**, on 2026-12-13.
+
+### 2. What was my biggest spend?
+
+```sql
+select description, amount, category, spent_on
+from expenses
+order by amount desc
+limit 1;
+```
+
+**Answer:** the *Phone bill*, **8.000 KD** (Bills), on 2026-12-11.
+
+## The SQL in simple words
+
+- **CREATE TABLE** — made the `expenses` table and its columns.
+- **INSERT** — added the 3 rows.
+- **SELECT** — read rows back to answer the two questions.
