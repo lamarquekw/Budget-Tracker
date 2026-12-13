@@ -59,3 +59,16 @@ limit 1;
 - **CREATE TABLE** — made the `expenses` table and its columns.
 - **INSERT** — added the 3 rows.
 - **SELECT** — read rows back to answer the two questions.
+
+## Website access
+
+The website reads and writes this table through Supabase, using three rules
+(`supabase/migrations/20261213150000_expenses_website_access.sql`):
+
+- **read** all expenses
+- **add** new expenses
+- **delete** an expense
+
+There is no login, so anyone who can reach the website can do these three things.
+The key only lives on the server (in `.env`), never in the browser. Fine for practice,
+never for real customer data.
