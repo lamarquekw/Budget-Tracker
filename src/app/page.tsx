@@ -2,7 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ExpenseForm } from "./expense-form";
 import { deleteExpense } from "./actions";
-import { getSupabase, formatKD, type Expense } from "@/lib/supabase";
+import {
+  getSupabase,
+  formatKD,
+  RECEIPTS_BUCKET,
+  type Expense,
+} from "@/lib/supabase";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -55,6 +60,20 @@ async function Expenses({
 
   const all = (data ?? []) as Expense[];
   const shown = selected ? all.filter((e) => e.category === selected) : all;
+
+  // The bucket is private, so make short-lived (1 hour) links to each receipt.
+  const receiptPaths = shown
+    .map((e) => e.receipt_path)
+    .filter((p): p is string => Boolean(p));
+  const receiptLinks = new Map<string, string>();
+  if (receiptPaths.length > 0) {
+    const { data: signed } = await getSupabase()
+      .storage.from(RECEIPTS_BUCKET)
+      .createSignedUrls(receiptPaths, 60 * 60);
+    for (const s of signed ?? []) {
+      if (s.path && s.signedUrl) receiptLinks.set(s.path, s.signedUrl);
+    }
+  }
 
   const total = shown.reduce((sum, e) => sum + Number(e.amount), 0);
   const biggest = shown.reduce<Expense | null>(
@@ -134,6 +153,16 @@ async function Expenses({
                     {e.notes ? ` · ${e.notes}` : ""}
                   </p>
                 </div>
+                {e.receipt_path && receiptLinks.has(e.receipt_path) && (
+                  <a
+                    href={receiptLinks.get(e.receipt_path)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300"
+                  >
+                    Receipt
+                  </a>
+                )}
                 <span className="font-semibold tabular-nums">{formatKD(e.amount)}</span>
                 <form action={deleteExpense}>
                   <input type="hidden" name="id" value={e.id} />

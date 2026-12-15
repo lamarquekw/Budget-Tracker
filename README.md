@@ -22,4 +22,5 @@ See [DATABASE.md](DATABASE.md) for the table.
 - Add an expense (description, amount in KD, category, date, payment method, notes)
 - See the total, the number of expenses and the biggest spend
 - See spending by category, and filter the list by category
-- Delete an expense
+- Attach a receipt (image or PDF, max 5 MB) and open it from the list
+- Delete an expense (and its receipt)

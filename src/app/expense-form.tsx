@@ -94,6 +94,19 @@ export function ExpenseForm() {
         <input id="notes" name="notes" maxLength={500} className={field} />
       </div>
 
+      <div>
+        <label htmlFor="receipt" className={label}>
+          Receipt <span className="font-normal">(optional · image or PDF, max 5 MB)</span>
+        </label>
+        <input
+          id="receipt"
+          name="receipt"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+          className="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-300"
+        />
+      </div>
+
       {state.error && (
         <p role="alert" className="text-sm text-red-600">
           {state.error}

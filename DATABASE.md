@@ -17,9 +17,10 @@ One row = one thing I spent money on.
 | `category` | text | yes | The group it belongs to (Food, Transport, Bills…). I filter by this. |
 | `payment_method` | text | no | How I paid: cash, KNET, card. |
 | `notes` | text | no | Anything extra I want to remember. |
+| `receipt_path` | text | no | Where the receipt file is stored in the `receipts` bucket (empty = no receipt). |
 
-**Security:** row level security is on. Nobody can read or change the table through the
-public website key until we add a rule for it, later this week when the website joins.
+**Security:** row level security is on. Only the rules listed under *Website access* below
+let anyone read or change the table.
 
 ## My rows
 
@@ -82,5 +83,12 @@ Supabase Storage has one bucket, **`receipts`**, for receipt photos and PDFs
 - **Max 5 MB** per file.
 - **Allowed files:** JPEG, PNG, WebP, HEIC images and PDFs.
 
-There are no access rules on it yet, so the website can't upload to it. You can upload
-files yourself in the Supabase dashboard → Storage → `receipts`.
+The website can attach one receipt to each expense
+(`supabase/migrations/20261215010000_expense_receipts.sql`):
+
+- **Upload:** the receipt is uploaded first, then the expense is saved with its `receipt_path`.
+- **View:** because the bucket is private, the website makes a link that works for 1 hour.
+- **Delete:** deleting an expense also deletes its receipt file.
+
+These storage rules only cover the `receipts` bucket, and like the table rules they apply
+to anyone who can reach the website (no login yet).
