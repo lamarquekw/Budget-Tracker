@@ -72,3 +72,15 @@ The website reads and writes this table through Supabase, using three rules
 There is no login, so anyone who can reach the website can do these three things.
 The key only lives on the server (in `.env`), never in the browser. Fine for practice,
 never for real customer data.
+
+## Storage bucket
+
+Supabase Storage has one bucket, **`receipts`**, for receipt photos and PDFs
+(`supabase/migrations/20261215000000_receipts_bucket.sql`):
+
+- **Private:** files can't be opened with a public link.
+- **Max 5 MB** per file.
+- **Allowed files:** JPEG, PNG, WebP, HEIC images and PDFs.
+
+There are no access rules on it yet, so the website can't upload to it. You can upload
+files yourself in the Supabase dashboard → Storage → `receipts`.
