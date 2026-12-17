@@ -18,6 +18,7 @@ One row = one thing I spent money on.
 | `payment_method` | text | no | How I paid: cash, KNET, card. |
 | `notes` | text | no | Anything extra I want to remember. |
 | `receipt_path` | text | no | Where the receipt file is stored in the `receipts` bucket (empty = no receipt). |
+| `user_id` | id of a Supabase Auth user (fills itself in) | set automatically on new rows | Who created the expense. Row level security uses it so each user only sees their own. |
 
 **Security:** row level security is on. Only the rules listed under *Website access* below
 let anyone read or change the table.
@@ -63,16 +64,33 @@ limit 1;
 
 ## Website access
 
-The website reads and writes this table through Supabase, using three rules
-(`supabase/migrations/20261213150000_expenses_website_access.sql`):
+Users sign up and log in with an email and password (Supabase Auth). Logged-out visitors
+are sent to the login page. Row level security has three rules on `expenses`
+(`supabase/migrations/20261217000000_expenses_per_user.sql`), all for logged-in users only:
 
-- **read** all expenses
-- **add** new expenses
-- **delete** an expense
+| Policy | Action | Rule |
+|---|---|---|
+| Users can read their own expenses | SELECT | only rows where `user_id` is my id |
+| Users can add their own expenses | INSERT | the new row's `user_id` must be my id (it fills itself in) |
+| Users can delete their own expenses | DELETE | only rows where `user_id` is my id |
 
-There is no login, so anyone who can reach the website can do these three things.
-The key only lives on the server (in `.env`), never in the browser. Fine for practice,
-never for real customer data.
+Tested in the database with two test users (then rolled back):
+
+| Test | Result |
+|---|---|
+| User A adds an expense | allowed, `user_id` set to A automatically |
+| User A adds an expense with user B's `user_id` (fake id) | **blocked** by row level security |
+| User B lists expenses | sees 0 of A's rows |
+| User B deletes A's expense | 0 rows deleted |
+| Logged-out visitor lists expenses | sees 0 rows |
+| Logged-out visitor adds an expense | **blocked** |
+| User A deletes their own expense | allowed |
+
+The 3 rows from day 1 were made before login existed, so they have no `user_id` and nobody
+can see them in the website until they're given an owner.
+
+The earlier "anyone with the website" rules
+(`20261213150000_expenses_website_access.sql`) were removed.
 
 ## Storage bucket
 
@@ -90,5 +108,6 @@ The website can attach one receipt to each expense
 - **View:** because the bucket is private, the website makes a link that works for 1 hour.
 - **Delete:** deleting an expense also deletes its receipt file.
 
-These storage rules only cover the `receipts` bucket, and like the table rules they apply
-to anyone who can reach the website (no login yet).
+Each user's receipts go in their own folder, named after their user id
+(`<user_id>/<file>`). The storage rules only let a logged-in user upload, open and delete
+files in their own folder.

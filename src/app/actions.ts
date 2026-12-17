@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import {
+  getCurrentUser,
   getSupabase,
   RECEIPTS_BUCKET,
   RECEIPT_MAX_BYTES,
@@ -19,6 +20,9 @@ export async function addExpense(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "You're logged out. Log in again." };
+
   const description = text(formData, "description");
   const category = text(formData, "category");
   const spentOn = text(formData, "spent_on");
@@ -39,23 +43,25 @@ export async function addExpense(
   // An empty file input still sends a File with size 0.
   const file = receipt instanceof File && receipt.size > 0 ? receipt : null;
   if (file) {
-    const ext = RECEIPT_TYPES[file.type];
-    if (!ext) return { error: "Receipt must be a JPEG, PNG, WebP, HEIC image or a PDF." };
+    if (!RECEIPT_TYPES[file.type])
+      return { error: "Receipt must be a JPEG, PNG, WebP, HEIC image or a PDF." };
     if (file.size > RECEIPT_MAX_BYTES) return { error: "Receipt must be 5 MB or smaller." };
   }
 
-  const supabase = getSupabase();
+  const supabase = await getSupabase();
 
-  // Upload the receipt first, so the row is only saved with a file that exists.
+  // Upload the receipt first, into the user's own folder, so the row is only
+  // saved with a file that exists.
   let receiptPath: string | null = null;
   if (file) {
-    receiptPath = `${crypto.randomUUID()}.${RECEIPT_TYPES[file.type]}`;
+    receiptPath = `${user.id}/${crypto.randomUUID()}.${RECEIPT_TYPES[file.type]}`;
     const { error } = await supabase.storage
       .from(RECEIPTS_BUCKET)
       .upload(receiptPath, file, { contentType: file.type });
     if (error) return { error: `Could not upload receipt: ${error.message}` };
   }
 
+  // user_id is filled in by the database from the logged-in user.
   const { error } = await supabase.from("expenses").insert({
     description,
     amount: Math.round(amount * 1000) / 1000,
@@ -80,7 +86,8 @@ export async function deleteExpense(formData: FormData) {
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) return;
 
-  const supabase = getSupabase();
+  // Row level security only lets this delete the user's own row.
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from("expenses")
     .delete()

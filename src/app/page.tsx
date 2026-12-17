@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ExpenseForm } from "./expense-form";
 import { deleteExpense } from "./actions";
+import { logOut } from "./auth-actions";
 import {
+  getCurrentUser,
   getSupabase,
   formatKD,
   RECEIPTS_BUCKET,
@@ -13,11 +15,16 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className="flex-1 bg-zinc-50 dark:bg-black">
       <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight">Budget Tracker</h1>
-          <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-            Where my money goes: what I spent, how much, on what.
-          </p>
+        <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Budget Tracker</h1>
+            <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+              Where my money goes: what I spent, how much, on what.
+            </p>
+          </div>
+          <Suspense fallback={<div className="h-9 w-48" />}>
+            <AccountMenu />
+          </Suspense>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
@@ -35,6 +42,24 @@ export default function Home({ searchParams }: PageProps<"/">) {
   );
 }
 
+async function AccountMenu() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      <span className="text-zinc-600 dark:text-zinc-400">{user.email}</span>
+      <form action={logOut}>
+        <button
+          type="submit"
+          className="rounded-lg border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        >
+          Log out
+        </button>
+      </form>
+    </div>
+  );
+}
+
 async function Expenses({
   searchParams,
 }: {
@@ -44,7 +69,9 @@ async function Expenses({
   const selected =
     typeof params.category === "string" ? params.category : undefined;
 
-  const { data, error } = await getSupabase()
+  // Acts as the logged-in user: row level security only returns their rows.
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("expenses")
     .select("*")
     .order("spent_on", { ascending: false })
@@ -67,8 +94,8 @@ async function Expenses({
     .filter((p): p is string => Boolean(p));
   const receiptLinks = new Map<string, string>();
   if (receiptPaths.length > 0) {
-    const { data: signed } = await getSupabase()
-      .storage.from(RECEIPTS_BUCKET)
+    const { data: signed } = await supabase.storage
+      .from(RECEIPTS_BUCKET)
       .createSignedUrls(receiptPaths, 60 * 60);
     for (const s of signed ?? []) {
       if (s.path && s.signedUrl) receiptLinks.set(s.path, s.signedUrl);
