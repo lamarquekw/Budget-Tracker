@@ -2,20 +2,26 @@
 
 Where my money goes: what I spent, how much, on what.
 
-A Next.js web app that reads and writes the `expenses` table in Supabase.
-See [DATABASE.md](DATABASE.md) for the table.
+Two apps, one account and one set of data:
 
-## Run it
+- **Website**: Next.js, in the main folder
+- **Mobile app**: React Native with Expo, in [`mobile/`](mobile)
+
+Both use the same Supabase project. See [DATABASE.md](DATABASE.md) for the table and its security rules.
+
+## Run the website
 
 1. Copy `.env.example` to `.env` and fill in your Supabase project URL and publishable key.
-2. Install and start:
-
-   ```
-   npm install
-   npm run dev
-   ```
-
+2. Run `npm install`, then `npm run dev`.
 3. Open http://localhost:3000
+
+## Run the mobile app
+
+1. Copy `mobile/.env.example` to `mobile/.env` and fill in the same two values.
+2. In the `mobile` folder, run `npm install`, then `npm start`.
+3. Scan the QR code with the Expo Go app on your phone, or press `w` to open it in a browser.
+
+Expo Go has to support the Expo SDK version in `mobile/package.json`.
 
 ## What it does
 
@@ -25,3 +31,26 @@ See [DATABASE.md](DATABASE.md) for the table.
 - See spending by category, and filter the list by category
 - Attach a receipt (image or PDF, max 5 MB) and open it from the list
 - Delete an expense (and its receipt)
+
+## Where things go
+
+| Folder | What's in it |
+|---|---|
+| `shared/` | Categories, validation, totals and money formatting, used by both apps |
+| `src/app/` | Website pages and server actions |
+| `src/components/ui/` | Website building blocks: button, card, field, notice |
+| `src/components/expenses/`, `auth/` | Website features made from those blocks |
+| `src/lib/` | Supabase connection and data loading for the website |
+| `mobile/src/app/` | Mobile screens |
+| `mobile/src/components/` | Mobile building blocks and features |
+| `mobile/src/hooks/`, `providers/` | Mobile state: expenses (TanStack Query) and login session |
+| `supabase/migrations/` | Every database change, in order |
+
+To add a category or change a rule, edit `shared/expenses.ts` once and both apps follow.
+
+## Check your changes
+
+Run these in the main folder, and again in `mobile/`:
+
+- `npm run lint`
+- `npm run build` (website) or `npm run typecheck` (mobile)

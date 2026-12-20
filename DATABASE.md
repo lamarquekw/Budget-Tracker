@@ -86,8 +86,11 @@ Tested in the database with two test users (then rolled back):
 | Logged-out visitor adds an expense | **blocked** |
 | User A deletes their own expense | allowed |
 
-The 3 rows from day 1 were made before login existed, so they have no `user_id` and nobody
-can see them in the website until they're given an owner.
+The 3 rows from day 1 were made before login existed. They now belong to the first account
+that was created.
+
+The mobile app (`mobile/`) uses the same table, login and rules. Its Supabase URL and
+publishable key are built into the app, which is safe because these rules protect the data.
 
 The earlier "anyone with the website" rules
 (`20261213150000_expenses_website_access.sql`) were removed.
