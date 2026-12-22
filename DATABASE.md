@@ -114,3 +114,27 @@ The website can attach one receipt to each expense
 Each user's receipts go in their own folder, named after their user id
 (`<user_id>/<file>`). The storage rules only let a logged-in user upload, open and delete
 files in their own folder.
+
+## Bookings and payments (MyFatoorah)
+
+Three more tables (`supabase/migrations/20261222000000_bookings_and_payments.sql`):
+
+| Table | One row is | Main columns |
+|---|---|---|
+| `services` | something to book | `name`, `duration_minutes`, `price` (KD), `active` |
+| `bookings` | one user's booking | `user_id`, `service_id`, `starts_at`, `amount` (copied from the price), `status` (`pending` or `paid`) |
+| `payments` | the MyFatoorah invoice for a booking | `invoice_id`, `payment_url`, `status`, `payment_id`, `method`, `confirmed_by`, `last_error` |
+
+**Security:** logged-in users can only read active services and their own bookings and payments.
+They can't add or change them. Only the Edge Function `supabase/functions/payments` can.
+
+### How a booking becomes paid
+
+1. The user picks a service. The function reads the price from the database, saves a `pending`
+   booking and asks MyFatoorah for a payment link.
+2. The user types their card on MyFatoorah's page. This app never sees it.
+3. MyFatoorah calls `/functions/v1/payments/webhook`, even if the user closed the tab.
+4. The function asks MyFatoorah for the real status and marks the booking `paid` only if the
+   invoice, booking, amount and currency all match.
+5. When the user comes back, the website does the same check, in case the webhook is late.
+   Both can happen; only the first one counts.

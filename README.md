@@ -31,6 +31,30 @@ Expo Go has to support the Expo SDK version in `mobile/package.json`.
 - See spending by category, and filter the list by category
 - Attach a receipt (image or PDF, max 5 MB) and open it from the list
 - Delete an expense (and its receipt)
+- Book a session and pay for it through MyFatoorah (website only)
+
+## Payments
+
+Payments run in MyFatoorah's **test mode**: no real money moves. It uses the public test key from
+[their docs](https://docs.myfatoorah.com/docs/test-token), so there is nothing to set up. Pay with one of
+their [test cards](https://docs.myfatoorah.com/docs/test-cards). [DATABASE.md](DATABASE.md) explains the flow.
+
+The code is one Supabase Edge Function, `supabase/functions/payments`. To deploy a change:
+
+```
+npx supabase functions deploy payments --no-verify-jwt --project-ref <your project ref>
+```
+
+These are Edge Function secrets, set in the Supabase dashboard, never in this repo:
+
+| Secret | Needed | What it is |
+|---|---|---|
+| `SITE_URL` | when the website is deployed | Where users return after paying (default `http://localhost:3000`) |
+| `MYFATOORAH_API_URL` | to go live | The live API address for your country |
+| `MYFATOORAH_API_KEY` | to go live | Your own live key |
+| `MYFATOORAH_WEBHOOK_SECRET` | to go live | The webhook secret key from your MyFatoorah portal; turns on the signature check |
+
+With a live address, the function refuses to run without its own key and webhook secret.
 
 ## Where things go
 
@@ -45,6 +69,7 @@ Expo Go has to support the Expo SDK version in `mobile/package.json`.
 | `mobile/src/components/` | Mobile building blocks and features |
 | `mobile/src/hooks/`, `providers/` | Mobile state: expenses (TanStack Query) and login session |
 | `supabase/migrations/` | Every database change, in order |
+| `supabase/functions/payments/` | Creates MyFatoorah payments and receives the webhook |
 
 To add a category or change a rule, edit `shared/expenses.ts` once and both apps follow.
 
