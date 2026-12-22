@@ -9,6 +9,8 @@ Two apps, one account and one set of data:
 
 Both use the same Supabase project. See [DATABASE.md](DATABASE.md) for the table and its security rules.
 
+Live website: https://budget-tracker-tawny-nine.vercel.app (Vercel project `budget-tracker`)
+
 ## Run the website
 
 1. Copy `.env.example` to `.env` and fill in your Supabase project URL and publishable key.
@@ -33,6 +35,11 @@ Expo Go has to support the Expo SDK version in `mobile/package.json`.
 - Delete an expense (and its receipt)
 - Book a session and pay for it through MyFatoorah (website only)
 
+## Deploy the website
+
+The Vercel project has `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set for production.
+It isn't connected to GitHub, so a push doesn't deploy by itself. Run `npx vercel --prod`.
+
 ## Payments
 
 Payments run in MyFatoorah's **test mode**: no real money moves. It uses the public test key from
@@ -49,7 +56,7 @@ These are Edge Function secrets, set in the Supabase dashboard, never in this re
 
 | Secret | Needed | What it is |
 |---|---|---|
-| `SITE_URL` | when the website is deployed | Where users return after paying (default `http://localhost:3000`) |
+| `SITE_URL` | if the website moves | Where users return after paying (default: the live website, also when you pay from localhost) |
 | `MYFATOORAH_API_URL` | to go live | The live API address for your country |
 | `MYFATOORAH_API_KEY` | to go live | Your own live key |
 | `MYFATOORAH_WEBHOOK_SECRET` | to go live | The webhook secret key from your MyFatoorah portal; turns on the signature check |

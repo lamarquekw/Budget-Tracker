@@ -22,7 +22,10 @@ import {
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/payments`;
-const SITE_URL = (Deno.env.get("SITE_URL") || "http://localhost:3000").replace(/\/+$/, "");
+// Where customers land after paying. Set the SITE_URL secret to use another address.
+const SITE_URL = (
+  Deno.env.get("SITE_URL") || "https://budget-tracker-tawny-nine.vercel.app"
+).replace(/\/+$/, "");
 
 const config = readConfig((name) => Deno.env.get(name));
 const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
